@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alparslan Göktürk Keskin Kredi Kartı Komisyon Oranı</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+max-width:700px;
+margin:auto;
+padding:15px;
+background:#f5f5f5;
+}
+
+.card{
+background:white;
+border-radius:12px;
+padding:15px;
+margin:10px 0;
+box-shadow:0 2px 5px rgba(0,0,0,.08);
+}
+
+h2{
+margin:0;
+}
+
+input,select{
+width:100%;
+padding:12px;
+font-size:20px;
+margin-top:10px;
+box-sizing:border-box;
+}
+
+.big{
+font-size:28px;
+font-weight:bold;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>
+Alparslan Göktürk Keskin<br>
+Kredi Kartı Komisyon Oranı
+</h2>
+
+<div id="kur">
+Kurlar yükleniyor...
+</div>
+</div>
+
+<div class="card">
+<input
+id="ap"
+type="number"
+placeholder="Ana para girin">
+
+<select id="vade">
+<option value="3">3 Ay</option>
+<option value="4">4 Ay</option>
+<option value="5">5 Ay</option>
+<option value="6">6 Ay</option>
+</select>
+</div>
+
+<div class="card">
+<div class="big" id="toplam">
+Toplam: 0 ₺
+</div>
+
+<div id="taksit">
+Aylık Taksit: 0 ₺
+</div>
+
+<div id="fark">
+Vade Farkı: 0 ₺
+</div>
+</div>
+
+<script>
+
+async function kurGetir(){
+
+try{
+
+const r =
+await fetch(
+'https://open.er-api.com/v6/latest/TRY'
+);
+
+const d =
+await r.json();
+
+let usd =
+(1/d.rates.USD).toFixed(2);
+
+let eur =
+(1/d.rates.EUR).toFixed(2);
+
+document.getElementById("kur")
+.innerHTML =
+"💵 Dolar: " +
+usd +
+" ₺ | 💶 Euro: " +
+eur +
+" ₺";
+
+}
+catch{
+
+document.getElementById("kur")
+.innerHTML =
+"Kur bilgisi alınamadı";
+
+}
+
+}
+
+function fmt(x){
+
+return x.toLocaleString(
+'tr-TR',
+{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+}
+) + " ₺";
+
+}
+
+function hesapla(){
+
+let a =
+parseFloat(
+document.getElementById("ap").value
+) || 0;
+
+let v =
+document.getElementById("vade").value;
+
+let k = {
+3:1.235,
+4:1.265,
+5:1.295,
+6:1.315
+}[v];
+
+let toplam = a * k;
+
+document.getElementById("toplam")
+.innerHTML =
+"Toplam: " +
+fmt(toplam);
+
+document.getElementById("taksit")
+.innerHTML =
+"Aylık Taksit: " +
+fmt(toplam / v);
+
+document.getElementById("fark")
+.innerHTML =
+"Vade Farkı: " +
+fmt(toplam - a);
+
+}
+
+document.getElementById("ap")
+.addEventListener(
+"input",
+hesapla
+);
+
+document.getElementById("vade")
+.addEventListener(
+"change",
+hesapla
+);
+
+kurGetir();
+
+</script>
+
+</body>
+</html>
